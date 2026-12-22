@@ -1,4 +1,4 @@
-// Kodulehe muudetav sisu. Täida jutumärkide vahele; tühi väli jääb lehel nurksulgudes puuduvaks.
+// Kodulehe muudetav sisu. Täida jutumärkide vahele; tühja välja, failita dokumenti ja fotota galeriikirjet lehel ei näidata.
 var SISU = {
   tutvustuslause: 'Peame Pärnjõe metsades jahti hoolivalt, ohutult ja üheskoos.',
   lubadus: 'Peame jahti nii, et mets jääks ka meie lastele.',
@@ -27,7 +27,7 @@ var SISU = {
 
   // fail: foto asukoht, nt 'img/uhisjaht.jpg'
   galerii: [
-    { nimi: 'Ühisjaht [aasta]', fail: '' },
+    { nimi: 'Ühisjaht', fail: '' },
     { nimi: 'Jahionn', fail: '' },
     { nimi: 'Talgud', fail: '' },
     { nimi: 'Koosolek', fail: '' },

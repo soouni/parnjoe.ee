@@ -8,10 +8,10 @@
     return e;
   };
 
-  /* Sisu failist sisu.js */
+  /* Sisu failist sisu.js. Tühja välja kohta lehel ei näidata. */
   document.querySelectorAll('[data-sisu]').forEach(function (e) {
     var key = e.dataset.sisu, v = SISU[key];
-    if (!v) return;
+    if (!v) { (e.closest('[data-peida]') || e).hidden = true; return; }
     e.textContent = v;
     if (key === 'telefon' || key === 'epost') {
       var a = el('a', '', v);
@@ -45,12 +45,17 @@
   ];
   var KUUD = ['jaanuar', 'veebruar', 'märts', 'aprill', 'mai', 'juuni', 'juuli', 'august', 'september', 'oktoober', 'november', 'detsember'];
   var PAEVI = [31, 29, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+  LIIGID.forEach(function (s) {
+    JAHIKALENDER.ryhmad.forEach(function (r) {
+      r.liigid.forEach(function (l) { if (l.id === s.id) s.seis = JAHIKALENDER.seis(l, JAHIKALENDER.tana); });
+    });
+    s.lahti = s.seis.liik === 'lahti';
+  });
   // Kuupäev Eesti aja järgi, kujul AAAA-KK-PP.
   var isoToday = function () {
     return new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Tallinn', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
   };
-  var iso = isoToday().split('-'), now = +iso[1] - 1, day = +iso[2], today = (now + 1) * 100 + day;
-  var isOpen = function (s) { return s.from <= s.to ? today >= s.from && today <= s.to : today >= s.from || today <= s.to; };
+  var iso = isoToday().split('-'), now = +iso[1] - 1, day = +iso[2];
   // Avatud osa kuust [algus, lõpp] vahemikus 0–1 või null.
   var part = function (s, m) {
     var ranges = s.from <= s.to ? [[s.from, s.to]] : [[s.from, 1231], [101, s.to]], n = PAEVI[m], res = null;
@@ -68,7 +73,7 @@
   };
   var buttons = Array.from(document.querySelectorAll('[data-liik]'));
   var pick = function (i) {
-    var s = LIIGID[i], open = isOpen(s), gOpen = '', gClosed = '';
+    var s = LIIGID[i], open = s.lahti, gOpen = '', gClosed = '';
     buttons.forEach(function (b) { b.setAttribute('aria-pressed', String(+b.dataset.liik === i)); });
     $('kuud').replaceChildren.apply($('kuud'), KUUD.map(function (k, m) {
       var o = part(s, m), A = (o ? o[0] * 100 : 0) + '%', B = (o ? o[1] * 100 : 0) + '%';
@@ -88,21 +93,21 @@
     $('valik-markus').textContent = s.note;
     $('valik-loom').href = '#loom-' + s.id;
     $('valik-loom').textContent = 'Loe lähemalt: ' + s.name.toLowerCase();
-    $('valik-seis').textContent = open ? 'Täna jahiaeg' : 'Jahirahu, algab ' + (s.from % 100) + '. ' + KUUD[Math.floor(s.from / 100) - 1];
+    $('valik-seis').textContent = open ? 'Täna ' + s.seis.tekst : 'Jahirahu, algab ' + (s.from % 100) + '. ' + KUUD[Math.floor(s.from / 100) - 1];
     $('valik-seis').classList.toggle('lahti', open);
-    $('mootur').setAttribute('aria-label', s.name + ': ' + s.label + '. ' + (open ? 'Täna on jahiaeg.' : 'Täna on jahirahu.'));
+    $('mootur').setAttribute('aria-label', s.name + ': ' + s.label + '. ' + 'Täna: ' + s.seis.tekst + '.');
   };
   buttons.forEach(function (b) {
-    var i = +b.dataset.liik, tag = b.querySelector('.pj-tag'), open = isOpen(LIIGID[i]);
-    tag.textContent = open ? 'jahiaeg' : 'jahirahu';
-    tag.classList.toggle('lahti', open);
+    var i = +b.dataset.liik, tag = b.querySelector('.pj-tag'), s = LIIGID[i];
+    tag.textContent = s.seis.tekst;
+    tag.classList.toggle('lahti', s.lahti);
     b.addEventListener('click', function () { pick(i); });
   });
   $('tana').textContent = day + '. ' + KUUD[now];
   var mid = 165 - 12.5 * now - 0.8 - 10.9 * (day - 0.5) / PAEVI[now], dot = pt(mid, RR), lbl = pt(mid, RR - 40);
   $('tana-punkt').setAttribute('cx', dot[0]); $('tana-punkt').setAttribute('cy', dot[1]);
   $('tana-silt').setAttribute('x', lbl[0]); $('tana-silt').setAttribute('y', lbl[1] + 6);
-  pick(Math.max(0, LIIGID.findIndex(isOpen)));
+  pick(Math.max(0, LIIGID.findIndex(function (s) { return s.lahti; })));
 
   /* Dialoogid: sulgeb rist, Esc või klõps taustal */
   document.querySelectorAll('dialog').forEach(function (d) {
@@ -114,26 +119,24 @@
   });
 
   /* Dokumendid */
-  SISU.dokumendid.forEach(function (d) {
-    var li = el('li');
-    if (d.fail) { var a = el('a', '', d.nimi); a.href = d.fail; li.append(a); }
-    else li.append(el('span', '', d.nimi), el('span', 'pj-puudu', '[FAIL PUUDU]'));
+  var dokumendid = SISU.dokumendid.filter(function (d) { return d.fail; });
+  dokumendid.forEach(function (d) {
+    var li = el('li'), a = el('a', '', d.nimi);
+    a.href = d.fail;
+    li.append(a);
     $('dok-loend').append(li);
   });
+  $('ava-dokumendid').hidden = !dokumendid.length;
   $('ava-autorid').addEventListener('click', function () { $('dlg-autorid').showModal(); });
   $('kal-autorid').addEventListener('click', function () { $('dlg-autorid').showModal(); });
   $('ava-dokumendid').addEventListener('click', function () { $('dlg-dokumendid').showModal(); });
 
-  /* Galerii */
-  var G = SISU.galerii, n = G.length, g = Math.min(2, n - 1), rings = $('gal-ringid'), fotoDlg = $('dlg-foto');
-  var photo = function (item) {
-    if (item.fail) { var img = el('img', 'pj-foto'); img.src = item.fail; img.alt = item.nimi; return img; }
-    var box = el('span', 'pj-foto');
-    box.innerHTML = '<svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="4"/></svg><span>[FOTO]</span>';
-    return box;
-  };
+  /* Galerii. Näitab ainult fotoga kirjeid; kui ühtegi ei ole, kaovad jaotis ja selle menüülingid. */
+  var G = SISU.galerii.filter(function (item) { return item.fail; }), n = G.length, g = Math.min(2, n - 1), rings = $('gal-ringid'), fotoDlg = $('dlg-foto');
+  var RINGID = n > 4 ? [-2, -1, 0, 1, 2] : n > 2 ? [-1, 0, 1] : n > 1 ? [0, 1] : [0];
+  var photo = function (item) { var img = el('img', 'pj-foto'); img.src = item.fail; img.alt = item.nimi; return img; };
   var drawGallery = function () {
-    rings.replaceChildren.apply(rings, [-2, -1, 0, 1, 2].map(function (k) {
+    rings.replaceChildren.apply(rings, RINGID.map(function (k) {
       var i = (g + k + n * 2) % n, dist = Math.abs(k);
       var b = el('button', 'pj-ring ' + ['keskel', 'pj-gal-near', 'pj-gal-side'][dist]), ring = el('span', 'ring');
       b.type = 'button';
@@ -149,7 +152,6 @@
     }));
     $('foto-pealkiri').textContent = G[g].nimi;
     $('suur-pilt').replaceChildren(photo(G[g]));
-    if (!G[g].fail) $('suur-pilt').firstChild.style.borderRadius = '8px';
   };
   var show = function (i) { g = (i + n) % n; drawGallery(); };
   var prev = function () { show(g - 1); }, next = function () { show(g + 1); };
@@ -170,7 +172,10 @@
     });
     area.addEventListener('click', function (e) { if (swiped) { e.stopPropagation(); swiped = false; } }, true);
   });
-  drawGallery();
+  $('galerii').hidden = !n;
+  document.querySelectorAll('a[href="#galerii"]').forEach(function (a) { a.hidden = !n; });
+  ['gal-eelmine', 'gal-jargmine', 'foto-eelmine', 'foto-jargmine'].forEach(function (id) { $(id).hidden = n < 2; });
+  if (n) drawGallery();
 
   /* Ulukikahju teade: leht ei saada ise midagi, vaid koostab e-kirja */
   var form = $('kahju-vorm'), ready = $('kahju-valmis'), KEY = 'kahjuteade';
@@ -224,7 +229,6 @@
   };
   var submitBtn = form.querySelector('[type=submit]'), SERVER = SISU.kahjuteateServer, sendId = '';
   if (SERVER) {
-    submitBtn.textContent = 'Saada teade';
     $('kahju-sissejuhatus').textContent = 'Teade ja fotod lähevad otse seltsi e-postile. Kodulehele neid ei salvestata.';
   }
   // Sama teate kordussaatmine kannab sama tunnust, et see ei jõuaks seltsini kaks korda.
@@ -283,10 +287,22 @@
   var step = function (done) { form.hidden = done; ready.hidden = !done; $('kahju-kasitsi').hidden = false; $('kahju-olek').textContent = ''; };
   var showInfo = function () {
     var kind = $('k-uluk').selectedOptions[0].dataset.kahju;
-    document.querySelectorAll('[data-info]').forEach(function (p) { p.hidden = p.dataset.info !== kind; });
+    document.querySelectorAll('[data-info]').forEach(function (p) { p.hidden = p.dataset.info.split(' ').indexOf(kind) < 0; });
+    // Nende loomade kahju menetleb Keskkonnaamet: põhinupp on kõne, teade seltsile on lisavõimalus.
+    var amet = kind === 'kiskjad' || kind === 'linnud';
+    submitBtn.classList.toggle('pj-kuldne', !amet);
+    submitBtn.textContent = (SERVER ? 'Saada teade' : 'Koosta teade') + (amet ? ' ka seltsile' : '');
   };
   $('k-uluk').addEventListener('change', showInfo);
-  $('ava-kahju').addEventListener('click', function () { showInfo(); step(false); $('dlg-kahju').showModal(); });
+  var openDamage = function () { showInfo(); step(false); $('dlg-kahju').showModal(); };
+  $('ava-kahju').addEventListener('click', openDamage);
+  document.querySelectorAll('[data-ava-kahju]').forEach(function (a) {
+    a.addEventListener('click', function (e) {
+      e.preventDefault();
+      if (menu.contains(a)) menuBtn.focus(); // menüü sulgub, seega läheb fookus pärast akna sulgemist nupule
+      openDamage();
+    });
+  });
   form.addEventListener('submit', function (e) {
     e.preventDefault();
     var empty = fields.find(function (f) { return f.required && !f.value.trim(); });
@@ -301,7 +317,7 @@
     var manual = function (failed) {
       $('kahju-juhis').textContent = (failed ? 'Teate saatmine ei õnnestunud, aga sinu tekst on alles. ' : 'Teade on valmis, aga veel saatmata. ') + (SISU.epost
         ? 'Saada see aadressile ' + SISU.epost + '.'
-        : 'Seltsi e-posti aadress on lehele veel lisamata [E-POST PUUDU].');
+        : 'Seltsi e-posti aadress on lehele veel lisamata.');
       var share = canSharePhotos();
       $('kahju-jaga').hidden = !share;
       $('kahju-saada').classList.toggle('pj-kuldne', !share);
@@ -316,7 +332,7 @@
     submitBtn.textContent = 'Saadan…';
     send(v).then(showSent, function () { manual(true); }).then(function () {
       submitBtn.disabled = false;
-      submitBtn.textContent = 'Saada teade';
+      showInfo();
     });
   });
   $('kahju-muuda').addEventListener('click', function () { step(false); });
@@ -347,7 +363,7 @@
   };
   document.addEventListener('click', function (e) {
     var a = e.target.closest('a[href^="#"]');
-    if (!a) return;
+    if (!a || e.defaultPrevented) return;
     kohad[location.hash] = window.scrollY;
     if (current === home) homeY = window.scrollY;
     clicked = !('tagasi' in a.dataset && a.hash in kohad);
