@@ -362,6 +362,7 @@ img#suur-pilt,#suur-pilt img{object-fit:contain}
 .loom-aeg.loodus .kal-riba > span{background:#4c6344}
 .loom-kuud{border:0;padding:6px 0}
 .loom-kuud > div{display:grid;grid-template-columns:repeat(12,1fr);text-align:center;font:500 14px Oswald,sans-serif}
+.loom-aasta{margin-bottom:60px}
 .loom-aasta p{margin-top:16px}
 .loom .loom-vaike{margin-top:16px;font-size:15px;color:#4f4637}
 .loom-teada{margin:56px 0 0;padding:28px 36px 32px;border-radius:14px;background:#2a2318}
@@ -385,6 +386,7 @@ img#suur-pilt,#suur-pilt img{object-fit:contain}
 .loom-faktid > div,.loom-faktid > div:first-child{display:grid;grid-template-columns:128px minmax(0,1fr);gap:12px;align-items:baseline;padding:10px 0;border:0;border-top:1px solid #cdbf9b}
 .loom-faktid > div:first-child{border-top:0}
 .loom-faktid dd{margin:0;font-size:16px}
+.loom-aasta{margin-bottom:44px}
 .loom-osad{grid-template-columns:minmax(0,1fr);gap:30px}
 .loom-jalg{grid-template-columns:minmax(0,1fr);margin:44px -16px;padding:30px 16px;border-radius:0}
 .loom-fotod img{height:220px}

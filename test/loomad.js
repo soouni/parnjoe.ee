@@ -662,6 +662,18 @@
       lisa(d, 'dd', '', f[1]);
     });
 
+    var aasta = lisa(keha, 'section', 'loom-aasta');
+    lisa(aasta, 'h2', '', 'Looma aasta ja jahiajad'.replace('Looma', linnud ? 'Linnu' : 'Looma'));
+    var kuud = lisa(aasta, 'div', 'loom-aeg loom-kuud'), kd = el('div');
+    kuud.setAttribute('aria-hidden', 'true');
+    'JVMAMJJASOND'.split('').forEach(function (k) { lisa(kd, 'span', '', k); });
+    kuud.append(el('span'), kd, el('span'));
+    var kuu = function (d) { return K.kuud[Math.floor(d / 100) - 1]; };
+    a.aasta.forEach(function (x) { ajarida(aasta, el('span', '', x[0]), [[x[1], x[2]]], kuu(x[1]) === kuu(x[2]) ? kuu(x[1]) : kuu(x[1]) + ' – ' + kuu(x[2]), 'loodus'); });
+    l.read.forEach(function (x) { ajarida(aasta, K.viis(x), [[x[2], x[3], x[4]]], l.silt ? '' : K.silt([x[2], x[3]])); });
+    if (l.markus) lisa(aasta, 'p', '', l.markus);
+    lisa(aasta, 'p', 'loom-vaike', 'Roheline on looma enda aasta ja selle ajad on ligikaudsed. Kuldne on jahiaeg, viirutatud osa ainult erandina või loaga. Allikas: ').append(link('jahieeskiri', 'https://www.riigiteataja.ee/akt/129052013051?leiaKehtiv'), ', redaktsioon 05.04.2026. Enne jahti kontrolli kehtivat teksti.');
+
     var osad = lisa(keha, 'div', 'loom-osad');
     osa(osad, 'Kuidas ära tunda', a.kes);
     osa(osad, 'Kuidas elab', a.elu);
@@ -692,18 +704,6 @@
       c = lisa(f, 'figcaption', '', x.allkiri);
       c.append(autor('Foto: ', x));
     });
-
-    var aasta = lisa(keha, 'section', 'loom-aasta');
-    lisa(aasta, 'h2', '', 'Looma aasta ja jahiajad'.replace('Looma', linnud ? 'Linnu' : 'Looma'));
-    var kuud = lisa(aasta, 'div', 'loom-aeg loom-kuud'), kd = el('div');
-    kuud.setAttribute('aria-hidden', 'true');
-    'JVMAMJJASOND'.split('').forEach(function (k) { lisa(kd, 'span', '', k); });
-    kuud.append(el('span'), kd, el('span'));
-    var kuu = function (d) { return K.kuud[Math.floor(d / 100) - 1]; };
-    a.aasta.forEach(function (x) { ajarida(aasta, el('span', '', x[0]), [[x[1], x[2]]], kuu(x[1]) === kuu(x[2]) ? kuu(x[1]) : kuu(x[1]) + ' – ' + kuu(x[2]), 'loodus'); });
-    l.read.forEach(function (x) { ajarida(aasta, K.viis(x), [[x[2], x[3], x[4]]], l.silt ? '' : K.silt([x[2], x[3]])); });
-    if (l.markus) lisa(aasta, 'p', '', l.markus);
-    lisa(aasta, 'p', 'loom-vaike', 'Roheline on looma enda aasta ja selle ajad on ligikaudsed. Kuldne on jahiaeg, viirutatud osa ainult erandina või loaga. Allikas: ').append(link('jahieeskiri', 'https://www.riigiteataja.ee/akt/129052013051?leiaKehtiv'), ', redaktsioon 05.04.2026. Enne jahti kontrolli kehtivat teksti.');
 
     var teada = lisa(keha, 'aside', 'loom-teada');
     lisa(teada, 'h2', '', 'Tasub teada');
