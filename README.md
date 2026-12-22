@@ -1,6 +1,5 @@
-# Pärnjõe Jahiseltsi koduleht
+# www.parnjoe.ee
 
-Aadressil **www.parnjoe.ee** on praegu ajutine leht „Koduleht on valmimisel“. Päris koduleht valmib eraldi ja tuuakse siia, kui see on valmis.
+Aadressil **www.parnjoe.ee** on Pärnjõe küla tutvustav entsüklopeedialaadne leht (`index.html`). Väited on viidatud lehe allikate loendis, kaardi ja fotode autorid on märgitud piltide juures.
 
-Jahikaart elab eraldi aadressil `jaht.parnjoe.ee` (repo `soouni/jahiselts`).
-
+Pärnjõe Jahiseltsi koduleht valmib eraldi. Jahikaart elab aadressil `jaht.parnjoe.ee` (repo `soouni/jahiselts`).
